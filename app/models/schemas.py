@@ -11,7 +11,7 @@ class MetadataItem(BaseModel):
 class AnalysisResponse(BaseModel):
     filename: str
     file_type: str
-    size_bytes: number
+    size_bytes: int
     metadata: List[MetadataItem]
 
 class ScrubOptions(BaseModel):

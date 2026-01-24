@@ -27,13 +27,16 @@ def extract_pdf_metadata(file_content: bytes) -> list[MetadataItem]:
             ))
             
         # Check XMP if needed (pikepdf handles XMP separately)
-        if pdf.xmp:
-            metadata.append(MetadataItem(
-                category="XMP",
-                tag="XMP Metadata",
-                value="Present",
-                risk_level="MEDIUM"
-            ))
+        try:
+            if pdf.xmp is not None:
+                metadata.append(MetadataItem(
+                    category="XMP",
+                    tag="XMP Metadata",
+                    value="Present",
+                    risk_level="MEDIUM"
+                ))
+        except (AttributeError, Exception):
+            pass
             
     except Exception as e:
         pass
@@ -55,8 +58,10 @@ def scrub_pdf(file_content: bytes) -> bytes:
             del pdf.docinfo[key]
             
         # Remove XMP
-        if pdf.xmp:
-           del pdf.xmp
+        try:
+            pdf.xmp = None
+        except (AttributeError, Exception):
+            pass
 
         # Save to memory
         output = io.BytesIO()
